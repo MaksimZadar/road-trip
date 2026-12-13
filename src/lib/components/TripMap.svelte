@@ -244,6 +244,17 @@
 	// Fit map to bounds when the instance is ready AND the map is visible.
 	// Tab panels stay mounted but hidden (display:none), so the map initializes
 	// against a 0x0 container; invalidateSize() re-measures on first activation.
+	let containerEl = $state<HTMLElement>();
+	// Re-measure whenever the container changes size (tab switch, side panel, resize)
+	$effect(() => {
+		if (!mapInstance || !containerEl) return;
+		const ro = new ResizeObserver(() => {
+			if (containerEl && containerEl.clientHeight > 0) mapInstance?.invalidateSize();
+		});
+		ro.observe(containerEl);
+		return () => ro.disconnect();
+	});
+
 	let hasFitted = false;
 	$effect(() => {
 		if (mapInstance && active) {
@@ -256,7 +267,7 @@
 	});
 </script>
 
-<div class="absolute inset-0">
+<div class="absolute inset-0" bind:this={containerEl}>
 	<div class="map-wrapper">
 		{#if browser}
 			<Map

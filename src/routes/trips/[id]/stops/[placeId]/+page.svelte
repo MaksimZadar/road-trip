@@ -61,7 +61,7 @@
 <header
 	class="sticky top-0 z-30 -mx-4 border-b-2 border-border bg-card px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
 >
-	<div class="mx-auto w-full max-w-md">
+	<div class="mx-auto w-full max-w-md lg:max-w-6xl">
 		<Button
 			variant="ghost"
 			size="sm"
@@ -84,7 +84,9 @@
 	</div>
 </header>
 
-<div class="mx-auto w-full max-w-md px-4 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))]">
+<div
+	class="mx-auto w-full max-w-md px-4 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:max-w-6xl lg:px-0"
+>
 	<PinnedPoiList pins={visiblePins} {placeName} onOpen={openSheet} onOptimistic={setOptimistic} />
 
 	<h2 class="mb-2 text-xs font-bold tracking-[0.2em] text-muted-foreground uppercase">
@@ -105,7 +107,11 @@
 
 	{#key data.chip}
 		{#await data.pois}
-			<ul class="space-y-3" aria-busy="true" aria-label="Loading places">
+			<ul
+				class="space-y-3 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0 xl:grid-cols-3"
+				aria-busy="true"
+				aria-label="Loading places"
+			>
 				{#each [0, 1, 2, 3, 4] as i (i)}
 					<li class="h-[84px] animate-pulse rounded-lg border-2 border-border bg-muted"></li>
 				{/each}
@@ -139,7 +145,9 @@
 				{#if result.stale}
 					<Badge variant="outline" class="mb-3">May be outdated</Badge>
 				{/if}
-				<ul class="space-y-3">
+				<ul
+					class="space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0 xl:grid-cols-3"
+				>
 					{#each result.items.slice(0, shown) as poi (poi.xid)}
 						<PoiCard
 							{poi}

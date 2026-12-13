@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { MediaQuery } from 'svelte/reactivity';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { enhance } from '$app/forms';
@@ -47,6 +48,10 @@
 	});
 
 	let activeTab = $state('itinerary');
+	const isDesktop = new MediaQuery('min-width: 1024px');
+	$effect(() => {
+		if (isDesktop.current && activeTab === 'map') activeTab = 'itinerary';
+	});
 	let showNewCategoryInput = $state(false);
 	let selectedCategoryId = $state('');
 	let editingOriginTime = $state(false);
@@ -475,9 +480,12 @@
 	{/each}
 {/snippet}
 
-<Tabs.Root bind:value={activeTab} class="gap-0">
-	<Tabs.Content value="itinerary" class="pb-24">
-		<div class="mx-auto w-full max-w-md px-4 py-6">
+<Tabs.Root
+	bind:value={activeTab}
+	class="gap-0 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-rows-[auto_1fr] lg:gap-x-8"
+>
+	<Tabs.Content value="itinerary" class="pb-24 lg:col-start-1 lg:row-start-2 lg:pb-10">
+		<div class="mx-auto w-full max-w-md px-4 py-6 lg:max-w-none lg:px-0">
 			<header>
 				<span
 					class="inline-flex rounded-full border-2 border-border bg-accent px-3 py-1 text-xs
@@ -915,67 +923,75 @@
 	</Tabs.Content>
 
 	<!-- Map -->
+	<!-- Always mounted; the browser's [hidden] rule can't be overridden, so hidden is set manually (visible at lg+) -->
 	<Tabs.Content
 		value="map"
-		class="-mx-4 h-[calc(100dvh-7.5rem-env(safe-area-inset-bottom))] w-full overflow-hidden sm:-mx-6 lg:-mx-8"
+		class="-mx-4 h-[calc(100dvh-7.5rem-env(safe-area-inset-bottom))] w-full overflow-hidden sm:-mx-6 lg:sticky lg:top-20 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:mt-4 lg:h-[calc(100dvh-6rem)] lg:rounded-2xl lg:border-2 lg:border-border lg:shadow-hard"
 	>
-		<div class="relative h-full w-full">
-			<TripMap
-				origin={data.trip.origin}
-				destination={data.trip.destination}
-				stops={data.trip.stops}
-				routes={data.routes}
-				active={activeTab === 'map'}
-				{stopStatuses}
-				{legDriven}
-				pins={data.tripPins}
-				{placeNames}
-				tripId={data.trip.id}
-			/>
+		{#snippet child({ props })}
+			<div {...props} hidden={activeTab !== 'map' && !isDesktop.current}>
+				<div class="relative h-full w-full">
+					<TripMap
+						origin={data.trip.origin}
+						destination={data.trip.destination}
+						stops={data.trip.stops}
+						routes={data.routes}
+						active={activeTab === 'map' || isDesktop.current}
+						{stopStatuses}
+						{legDriven}
+						pins={data.tripPins}
+						{placeNames}
+						tripId={data.trip.id}
+					/>
 
-			<div
-				class="absolute top-3 left-3 z-20 max-w-[55vw] rounded-full border-2 border-border bg-card px-3 py-1.5 text-xs font-bold tracking-[0.1em] text-foreground uppercase shadow-hard"
-			>
-				<span class="block truncate">
-					{pillDateFormatter.format(new Date(data.trip.plannedDate))} · {data.trip.title}
-				</span>
-			</div>
+					<div
+						class="absolute top-3 left-3 z-20 max-w-[55vw] rounded-full border-2 border-border bg-card px-3 py-1.5 text-xs font-bold tracking-[0.1em] text-foreground uppercase shadow-hard"
+					>
+						<span class="block truncate">
+							{pillDateFormatter.format(new Date(data.trip.plannedDate))} · {data.trip.title}
+						</span>
+					</div>
 
-			<div
-				class="absolute inset-x-0 bottom-0 z-20 rounded-t-[26px] border-x-2 border-t-2 border-border bg-card shadow-hard"
-			>
-				<div class="mx-auto max-w-md px-4 pt-3 pb-4">
-					<div class="mx-auto mb-3 h-1 w-10 rounded-full bg-dashed-grey" aria-hidden="true"></div>
-					{#if mapSheet}
-						<p class="text-xs font-bold tracking-[0.2em] text-muted-foreground uppercase">
-							{mapSheet.kicker}
-						</p>
-						<h2 class="font-heading text-2xl text-deep-teal">{mapSheet.name}</h2>
-						<div
-							class="mt-3 flex divide-x-2 divide-dashed divide-dashed-grey [&>*]:flex-1 [&>*]:px-3 [&>*:first-child]:pl-0 [&>*:last-child]:pr-0"
-						>
-							<StatBlock label="Arrive" value={mapSheet.arrive} />
-							<StatBlock label="Drive" value={mapSheet.drive} />
-							<StatBlock label="Distance" value={mapSheet.distance} />
+					<div
+						class="absolute inset-x-0 bottom-0 z-20 rounded-t-[26px] border-x-2 border-t-2 border-border bg-card shadow-hard"
+					>
+						<div class="mx-auto max-w-md px-4 pt-3 pb-4 lg:max-w-none">
+							<div
+								class="mx-auto mb-3 h-1 w-10 rounded-full bg-dashed-grey"
+								aria-hidden="true"
+							></div>
+							{#if mapSheet}
+								<p class="text-xs font-bold tracking-[0.2em] text-muted-foreground uppercase">
+									{mapSheet.kicker}
+								</p>
+								<h2 class="font-heading text-2xl text-deep-teal">{mapSheet.name}</h2>
+								<div
+									class="mt-3 flex divide-x-2 divide-dashed divide-dashed-grey [&>*]:flex-1 [&>*]:px-3 [&>*:first-child]:pl-0 [&>*:last-child]:pr-0"
+								>
+									<StatBlock label="Arrive" value={mapSheet.arrive} />
+									<StatBlock label="Drive" value={mapSheet.drive} />
+									<StatBlock label="Distance" value={mapSheet.distance} />
+								</div>
+								<Button
+									href={mapSheet.url}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="mt-4 h-12 w-full text-base font-bold"
+								>
+									<Navigation class="size-5" />
+									Start navigation
+								</Button>
+							{/if}
 						</div>
-						<Button
-							href={mapSheet.url}
-							target="_blank"
-							rel="noopener noreferrer"
-							class="mt-4 h-12 w-full text-base font-bold"
-						>
-							<Navigation class="size-5" />
-							Start navigation
-						</Button>
-					{/if}
+					</div>
 				</div>
 			</div>
-		</div>
+		{/snippet}
 	</Tabs.Content>
 
 	<!-- Packing -->
-	<Tabs.Content value="packing" class="pb-24">
-		<div class="mx-auto w-full max-w-md px-4 py-6">
+	<Tabs.Content value="packing" class="pb-24 lg:col-start-1 lg:row-start-2 lg:pb-10">
+		<div class="mx-auto w-full max-w-md px-4 py-6 lg:max-w-none lg:px-0">
 			<Card.Root>
 				<Card.Header>
 					<div class="flex items-start justify-between">
@@ -1210,8 +1226,10 @@
 	</Tabs.Content>
 
 	<!-- Budget -->
-	<Tabs.Content value="budget" class="pb-24">
-		<div class="mx-auto flex w-full max-w-md flex-col items-center px-4 py-16 text-center">
+	<Tabs.Content value="budget" class="pb-24 lg:col-start-1 lg:row-start-2 lg:pb-10">
+		<div
+			class="mx-auto flex w-full max-w-md flex-col items-center px-4 py-16 text-center lg:max-w-none"
+		>
 			<Wallet class="size-10 text-muted-foreground" aria-hidden="true" />
 			<h2 class="mt-4 font-heading text-2xl text-deep-teal">Budget</h2>
 			<p class="mt-2 text-sm text-muted-foreground">
@@ -1222,9 +1240,11 @@
 
 	<!-- Bottom tab bar -->
 	<Tabs.List
-		class="fixed inset-x-0 bottom-0 z-40 w-full rounded-none border-x-0 border-b-0 pt-1 pb-[max(env(safe-area-inset-bottom),0.25rem)]"
+		class="fixed inset-x-0 bottom-0 z-40 w-full rounded-none border-x-0 border-b-0 pt-1 pb-[max(env(safe-area-inset-bottom),0.25rem)] lg:static lg:col-start-1 lg:row-start-1 lg:mt-4 lg:w-full lg:rounded-xl lg:border-2 lg:pb-1"
 	>
-		<div class="mx-auto grid max-w-md grid-cols-4 items-stretch gap-1 px-2">
+		<div
+			class="mx-auto grid max-w-md grid-cols-4 items-stretch gap-1 px-2 lg:w-full lg:max-w-none lg:grid-cols-3"
+		>
 			<Tabs.Trigger
 				value="itinerary"
 				class="gap-1 px-2 text-xs"
@@ -1235,7 +1255,7 @@
 			</Tabs.Trigger>
 			<Tabs.Trigger
 				value="map"
-				class="gap-1 px-2 text-xs"
+				class="gap-1 px-2 text-xs lg:hidden"
 				aria-current={activeTab === 'map' ? 'page' : undefined}
 			>
 				<MapIcon aria-hidden="true" />
