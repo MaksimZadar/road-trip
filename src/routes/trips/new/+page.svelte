@@ -60,7 +60,7 @@
 	}
 </script>
 
-<div class="container mx-auto max-w-2xl py-10">
+<div class="container mx-auto max-w-2xl py-10 lg:max-w-5xl">
 	<div class="mb-6">
 		<Button variant="ghost" href="/trips" class="pl-0 hover:bg-transparent">
 			<ChevronLeft class="mr-1 h-4 w-4" />
@@ -74,54 +74,58 @@
 			<Card.Description>Plan your next adventure. Fill in the details below.</Card.Description>
 		</Card.Header>
 		<Card.Content>
-			<form method="POST" class="space-y-6">
-				<div class="space-y-2">
-					<Label for="title">Trip Title</Label>
-					<Input
-						id="title"
-						name="title"
-						placeholder="Summer Road Trip 2026"
-						required
-						bind:value={title}
-					/>
+			<form method="POST" class="space-y-6 lg:grid lg:grid-cols-2 lg:space-y-0 lg:gap-x-10">
+				<div class="space-y-6">
+					<div class="space-y-2">
+						<Label for="title">Trip Title</Label>
+						<Input
+							id="title"
+							name="title"
+							placeholder="Summer Road Trip 2026"
+							required
+							bind:value={title}
+						/>
+					</div>
+
+					<div class="space-y-2">
+						<Label for="description">Description (Optional)</Label>
+						<Textarea
+							id="description"
+							name="description"
+							placeholder="A trip across the coast..."
+							bind:value={description}
+						/>
+					</div>
+
+					<div class="flex flex-col space-y-2">
+						<Label>Planned Date</Label>
+						<input type="hidden" name="plannedDate" value={plannedDate?.toString()} />
+						<Popover.Root>
+							<Popover.Trigger>
+								{#snippet child({ props })}
+									<Button
+										variant="outline"
+										class={cn(
+											'w-full justify-start text-left font-normal',
+											!plannedDate && 'text-muted-foreground'
+										)}
+										{...props}
+									>
+										<CalendarIcon class="mr-2 h-4 w-4" />
+										{plannedDate
+											? df.format(plannedDate.toDate(getLocalTimeZone()))
+											: 'Pick a date'}
+									</Button>
+								{/snippet}
+							</Popover.Trigger>
+							<Popover.Content class="w-auto p-0">
+								<Calendar type="single" bind:value={plannedDate} initialFocus />
+							</Popover.Content>
+						</Popover.Root>
+					</div>
 				</div>
 
-				<div class="space-y-2">
-					<Label for="description">Description (Optional)</Label>
-					<Textarea
-						id="description"
-						name="description"
-						placeholder="A trip across the coast..."
-						bind:value={description}
-					/>
-				</div>
-
-				<div class="flex flex-col space-y-2">
-					<Label>Planned Date</Label>
-					<input type="hidden" name="plannedDate" value={plannedDate?.toString()} />
-					<Popover.Root>
-						<Popover.Trigger>
-							{#snippet child({ props })}
-								<Button
-									variant="outline"
-									class={cn(
-										'w-full justify-start text-left font-normal',
-										!plannedDate && 'text-muted-foreground'
-									)}
-									{...props}
-								>
-									<CalendarIcon class="mr-2 h-4 w-4" />
-									{plannedDate ? df.format(plannedDate.toDate(getLocalTimeZone())) : 'Pick a date'}
-								</Button>
-							{/snippet}
-						</Popover.Trigger>
-						<Popover.Content class="w-auto p-0">
-							<Calendar type="single" bind:value={plannedDate} initialFocus />
-						</Popover.Content>
-					</Popover.Root>
-				</div>
-
-				<div class="space-y-4 border-t pt-4">
+				<div class="space-y-4 border-t pt-4 lg:border-t-0 lg:pt-0">
 					<div class="space-y-2">
 						<Label>Starting Point</Label>
 						<input type="hidden" name="originName" value={origin.name} />
@@ -179,11 +183,11 @@
 				</div>
 
 				{#if form?.message}
-					<p class="text-sm text-destructive">{form.message}</p>
+					<p class="text-sm text-destructive lg:col-span-2">{form.message}</p>
 				{/if}
 
-				<Card.Footer class="px-0 pt-6">
-					<Button type="submit" class="w-full">Create Trip</Button>
+				<Card.Footer class="px-0 pt-6 lg:col-span-2 lg:justify-end">
+					<Button type="submit" class="w-full lg:w-auto lg:min-w-48">Create Trip</Button>
 				</Card.Footer>
 			</form>
 		</Card.Content>
